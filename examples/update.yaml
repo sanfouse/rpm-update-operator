@@ -1,0 +1,6 @@
+apiVersion: maintenance.example.org/v1alpha1
+kind: PackageUpdate
+metadata: {generateName: update-}
+spec:
+  nodeName: worker-1
+  packageName: tar

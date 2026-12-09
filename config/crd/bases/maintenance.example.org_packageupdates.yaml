@@ -1,0 +1,95 @@
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.22.0
+  name: packageupdates.maintenance.example.org
+spec:
+  group: maintenance.example.org
+  names:
+    kind: PackageUpdate
+    listKind: PackageUpdateList
+    plural: packageupdates
+    shortNames:
+    - pu
+    singular: packageupdate
+  scope: Cluster
+  versions:
+  - additionalPrinterColumns:
+    - jsonPath: .status.phase
+      name: Phase
+      type: string
+    - jsonPath: .spec.nodeName
+      name: Node
+      type: string
+    - jsonPath: .spec.packageName
+      name: Package
+      type: string
+    name: v1alpha1
+    schema:
+      openAPIV3Schema:
+        properties:
+          apiVersion:
+            type: string
+          kind:
+            type: string
+          metadata:
+            type: object
+          spec:
+            properties:
+              nodeName:
+                maxLength: 253
+                pattern: ^([a-z0-9]([-a-z0-9.]*[a-z0-9])?)?$
+                type: string
+              packageName:
+                maxLength: 255
+                pattern: ^([a-zA-Z0-9][a-zA-Z0-9+._-]*)?$
+                type: string
+            type: object
+            x-kubernetes-validations:
+            - message: Create a new PackageUpdate to run another operation
+              rule: self == oldSelf
+          status:
+            properties:
+              nodes:
+                items:
+                  properties:
+                    after:
+                      type: string
+                    before:
+                      type: string
+                    exitCode:
+                      type: integer
+                    message:
+                      type: string
+                    name:
+                      type: string
+                    outcome:
+                      type: string
+                    rebootError:
+                      type: string
+                    rebootRequested:
+                      type: boolean
+                  required:
+                  - exitCode
+                  - name
+                  - outcome
+                  type: object
+                type: array
+              phase:
+                type: string
+              podUID:
+                type: string
+              targets:
+                items:
+                  type: string
+                type: array
+            type: object
+        required:
+        - spec
+        type: object
+    served: true
+    storage: true
+    subresources:
+      status: {}

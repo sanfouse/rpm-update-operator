@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - https://github.com/kubereboot/kured/releases/download/1.23.0/kured-1.23.0-combined.yaml
+patches:
+  - target: {kind: DaemonSet, name: kured}
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/command/1
+        value: --reboot-sentinel=/sentinel/rpm-update-reboot-required
+      - op: add
+        path: /spec/template/spec/containers/0/command/-
+        value: --period=1m
+      - op: add
+        path: /spec/template/spec/nodeSelector
+        value: {kubernetes.io/os: linux}
+      - op: add
+        path: /spec/template/spec/containers/0/command/-
+        value: --blocking-pod-selector=app.kubernetes.io/name=rpm-worker
+      - op: add
+        path: /spec/template/spec/containers/0/command/-
+        value: --drain-pod-selector=app.kubernetes.io/name!=rpm-worker

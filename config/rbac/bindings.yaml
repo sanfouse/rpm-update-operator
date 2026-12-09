@@ -1,0 +1,13 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: rpm-operator}
+subjects:
+  - {kind: ServiceAccount, name: rpm-operator, namespace: rpm-maintenance}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: rpm-operator}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: rpm-workers, namespace: rpm-maintenance}
+subjects:
+  - {kind: ServiceAccount, name: rpm-operator, namespace: rpm-maintenance}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: rpm-workers}

@@ -1,0 +1,4 @@
+apiVersion: maintenance.example.org/v1alpha1
+kind: PackageUpdate
+metadata: {generateName: scan-}
+spec: {}

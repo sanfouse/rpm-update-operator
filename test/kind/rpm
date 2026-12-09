@@ -1,0 +1,2 @@
+#!/bin/sh
+cat /run/rpm-test-version

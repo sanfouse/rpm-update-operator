@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: Namespace
+metadata: {name: rpm-maintenance}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: rpm-operator, namespace: rpm-maintenance}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: rpm-operator, namespace: rpm-maintenance}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: rpm-operator}
+  template:
+    metadata:
+      labels: {app: rpm-operator}
+    spec:
+      serviceAccountName: rpm-operator
+      nodeSelector: {kubernetes.io/os: linux}
+      tolerations:
+        - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
+      containers:
+        - name: operator
+          image: rpm-update-operator:dev
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: WORKER_IMAGE, value: 'rpm-update-operator:dev'}
+            - name: POD_NAMESPACE
+              valueFrom: {fieldRef: {fieldPath: metadata.namespace}}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}

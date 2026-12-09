@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: eviction-test}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: eviction-test}
+  template:
+    metadata:
+      labels: {app: eviction-test}
+    spec:
+      tolerations:
+        - {key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule}
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - {key: kubernetes.io/hostname, operator: In, values: [rpm-update-test-worker]}
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10
+          imagePullPolicy: IfNotPresent
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: eviction-test}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: eviction-test}

@@ -1,0 +1,16 @@
+cliVersion: 4.16.0
+domain: example.org
+layout:
+- go.kubebuilder.io/v4
+projectName: rpm-update-operator
+repo: github.com/sanfouse/rpm-update-operator
+resources:
+- api:
+    crdVersion: v1
+  controller: true
+  domain: example.org
+  group: maintenance
+  kind: PackageUpdate
+  path: github.com/sanfouse/rpm-update-operator/api/v1alpha1
+  version: v1alpha1
+version: "3"

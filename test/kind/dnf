@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+case " $* " in
+  *" check-update "*) exit 100 ;;
+  *" needs-restarting "*) echo 'Reboot is required'; exit 1 ;;
+  *" upgrade "*)
+    echo upgrade >>/run/rpm-test-calls
+    while [ ! -e /run/rpm-test-continue ]; do sleep 1; done
+    echo 2 >/run/rpm-test-version ;;
+  *) exit 2 ;;
+esac
